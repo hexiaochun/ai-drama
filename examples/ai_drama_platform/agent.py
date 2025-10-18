@@ -53,7 +53,28 @@ from veadk import config  # noqa
 
 from veadk.agent_builder import AgentBuilder
 from veadk.memory.short_term_memory import ShortTermMemory
+from veadk.tracing.telemetry.opentelemetry_tracer import OpentelemetryTracer
+from veadk.tracing.telemetry.exporters.apmplus_exporter import APMPlusExporter, APMPlusExporterConfig
 from google.adk.runners import RunConfig
+
+# 初始化 APM 追踪器
+# 从配置文件中读取追踪配置
+tracing_config = config_data.get('tracing', {})
+if tracing_config.get('enabled', False):
+    # 创建 APMPlus 导出器
+    apmplus_config = APMPlusExporterConfig(
+        app_key=tracing_config.get('config', {}).get('token', ''),
+        service_name=config_data.get('platform', {}).get('app_name', 'ai_drama_platform')
+    )
+    
+    # 初始化追踪器
+    tracer = OpentelemetryTracer(
+        exporters=[APMPlusExporter(config=apmplus_config)]
+    )
+    print(f"✓ APM 追踪已启用，服务名称: {apmplus_config.service_name}")
+else:
+    tracer = None
+    print("✗ APM 追踪未启用")
 
 # 加载Director Agent
 agent_builder = AgentBuilder()
@@ -69,9 +90,10 @@ class AgentRunConfig:
         self.agent = root_agent
         self.short_term_memory = short_term_memory
         self.run_config = RunConfig()
+        self.tracer = tracer  # 添加追踪器
 
 agent_run_config = AgentRunConfig()
 
 # 导出变量（供adk web自动发现）
-__all__ = ['root_agent', 'agent_run_config']
+__all__ = ['root_agent', 'agent_run_config', 'tracer']
 
