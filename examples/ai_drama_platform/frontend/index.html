@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 AI短剧制作平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 0;
+            min-height: 700px;
+        }
+        
+        .sidebar {
+            background: #f8f9fa;
+            border-right: 1px solid #dee2e6;
+            padding: 20px;
+        }
+        
+        .stage-tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .stage-tab {
+            padding: 15px 20px;
+            cursor: pointer;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: white;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .stage-tab:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+        
+        .stage-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+        
+        .stage-tab.completed {
+            background: #28a745;
+            color: white;
+            border-color: transparent;
+        }
+        
+        .stage-icon {
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+        
+        .work-area {
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            gap: 0;
+        }
+        
+        .chat-panel {
+            border-bottom: 1px solid #dee2e6;
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+        
+        .message {
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 10px;
+            max-width: 80%;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-message {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-left: auto;
+            text-align: right;
+        }
+        
+        .ai-message {
+            background: white;
+            border: 1px solid #dee2e6;
+            margin-right: auto;
+        }
+        
+        .preview-panel {
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .preview-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .asset-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .asset-item {
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+        
+        .asset-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .asset-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .asset-info {
+            padding: 15px;
+            background: white;
+        }
+        
+        .asset-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .asset-desc {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #dee2e6;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .input-textarea {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 1em;
+            resize: none;
+            font-family: inherit;
+        }
+        
+        .input-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .upload-area {
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f8f9fa;
+        }
+        
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: #e3f2fd;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 AI短剧制作平台</h1>
+            <p>基于VeADK的AI短剧自动化制作系统</p>
+        </div>
+        
+        <div id="initial-view">
+            <div style="padding: 40px;">
+                <div class="upload-area" id="upload-area">
+                    <h2>📖 上传您的小说</h2>
+                    <p style="margin: 20px 0; color: #666;">
+                        点击或拖拽文件到此处上传<br>
+                        支持 .txt 和 .md 格式
+                    </p>
+                    <input type="file" id="file-input" accept=".txt,.md" class="hidden">
+                    <button class="btn btn-primary" onclick="document.getElementById('file-input').click()">
+                        选择文件
+                    </button>
+                </div>
+                
+                <div style="text-align: center; margin: 20px 0;">
+                    <p style="color: #666;">或</p>
+                </div>
+                
+                <div>
+                    <textarea 
+                        id="novel-input" 
+                        placeholder="直接粘贴小说内容..." 
+                        style="width: 100%; height: 200px; padding: 15px; border: 2px solid #dee2e6; border-radius: 10px; font-size: 1em;"
+                    ></textarea>
+                    <div style="margin-top: 20px; text-align: center;">
+                        <input 
+                            type="text" 
+                            id="project-name" 
+                            placeholder="项目名称（例如：我的短剧）" 
+                            style="width: 300px; padding: 15px; border: 2px solid #dee2e6; border-radius: 10px; margin-right: 10px;"
+                        >
+                        <button class="btn btn-primary" onclick="startProject()">
+                            开始制作
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="production-view" class="hidden">
+            <div class="main-content">
+                <div class="sidebar">
+                    <h3 style="margin-bottom: 20px;">制作流程</h3>
+                    <div class="stage-tabs">
+                        <div class="stage-tab active" data-stage="art_style">
+                            <span class="stage-icon">🎨</span>
+                            美术风格分析
+                        </div>
+                        <div class="stage-tab" data-stage="character">
+                            <span class="stage-icon">👤</span>
+                            角色设计
+                        </div>
+                        <div class="stage-tab" data-stage="storyboard">
+                            <span class="stage-icon">📝</span>
+                            分镜脚本
+                        </div>
+                        <div class="stage-tab" data-stage="scene">
+                            <span class="stage-icon">🖼️</span>
+                            场景绘制
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="work-area">
+                    <div class="chat-panel" id="chat-panel">
+                        <div class="loading" id="loading">
+                            <div class="spinner"></div>
+                            <p style="margin-top: 10px;">AI正在思考...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="preview-panel">
+                        <h3 class="preview-title">✨ 效果预览</h3>
+                        <div class="asset-grid" id="preview"></div>
+                    </div>
+                    
+                    <div class="input-area">
+                        <div class="input-group">
+                            <textarea 
+                                id="user-input" 
+                                class="input-textarea" 
+                                rows="2"
+                                placeholder="输入您的修改意见或确认..."
+                            ></textarea>
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <button class="btn btn-primary" onclick="sendMessage()">
+                                    发送
+                                </button>
+                                <button class="btn btn-success" onclick="confirmStage()">
+                                    确认进入下一阶段
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
+

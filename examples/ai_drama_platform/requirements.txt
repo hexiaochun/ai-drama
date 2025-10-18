@@ -1,0 +1,18 @@
+# AI短剧平台依赖包
+
+# Web框架
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+python-multipart>=0.0.6
+
+# VeADK依赖
+# 注意：VeADK应该通过项目根目录安装（pip install -e .）
+
+# 可选：数据库
+# psycopg2-binary>=2.9.9
+# sqlalchemy>=2.0.0
+
+# 可选：文档处理
+# python-docx>=1.1.0
+# PyPDF2>=3.0.0
+
