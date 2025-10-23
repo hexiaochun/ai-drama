@@ -56,8 +56,9 @@ async def main():
     # 1. 加载导演Agent
     print("\n🎯 步骤1: 加载导演Agent...")
     agent_builder = AgentBuilder()
+    project_root = os.path.dirname(os.path.dirname(__file__))
     director = agent_builder.build(
-        path=os.path.join(os.path.dirname(__file__), "agents/director_agent.yaml")
+        path=os.path.join(project_root, "agents/director_agent.yaml")
     )
     print("✅ 导演Agent加载完成")
     

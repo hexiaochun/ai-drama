@@ -13,13 +13,13 @@ echo "检查依赖..."
 pip list | grep fastapi > /dev/null
 if [ $? -ne 0 ]; then
     echo "正在安装依赖..."
-    pip install -r requirements.txt
+    pip install -r ../requirements.txt
 fi
 
 # 检查环境变量
-if [ ! -f .env ]; then
+if [ ! -f ../.env ]; then
     echo "⚠️  警告: 未找到 .env 文件"
-    echo "请复制 .env.example 为 .env 并配置相关参数"
+    echo "请复制 configs/env.example 为 .env 并配置相关参数"
     read -p "是否继续启动？(y/n) " -n 1 -r
     echo
     if [[ ! $REPLY =~ ^[Yy]$ ]]; then
@@ -34,5 +34,5 @@ echo "API文档: http://localhost:8000/docs"
 echo "前端页面: 请用浏览器打开 frontend/index.html"
 echo ""
 
-python app.py
+python ../src/app.py
 

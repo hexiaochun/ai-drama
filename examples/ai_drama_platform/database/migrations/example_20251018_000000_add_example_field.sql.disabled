@@ -1,0 +1,41 @@
+-- example_20251018_000000_add_example_field.sql
+-- 描述: 示例迁移 - 添加示例字段
+-- 创建时间: 2025-10-18
+-- 
+-- 注意: 这是一个示例文件，文件名以 .disabled 结尾，不会被自动执行
+-- 如需使用，请重命名去掉 .disabled 后缀
+
+-- ========================================
+-- 前向迁移（Forward Migration）
+-- ========================================
+
+-- 示例 1: 添加新字段
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS example_field VARCHAR(255);
+
+-- 示例 2: 创建索引
+CREATE INDEX IF NOT EXISTS idx_projects_example_field ON projects(example_field);
+
+-- 示例 3: 添加注释
+COMMENT ON COLUMN projects.example_field IS '这是一个示例字段';
+
+-- 示例 4: 创建新表
+CREATE TABLE IF NOT EXISTS example_table (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    project_id VARCHAR(255) REFERENCES projects(id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 示例 5: 添加索引和约束
+CREATE INDEX IF NOT EXISTS idx_example_table_project ON example_table(project_id);
+CREATE INDEX IF NOT EXISTS idx_example_table_name ON example_table(name);
+
+-- ========================================
+-- 回滚说明（Rollback Instructions）
+-- ========================================
+-- 如需回滚此迁移，执行以下命令：
+-- 
+-- DROP TABLE IF EXISTS example_table;
+-- DROP INDEX IF EXISTS idx_projects_example_field;
+-- ALTER TABLE projects DROP COLUMN IF EXISTS example_field;
+

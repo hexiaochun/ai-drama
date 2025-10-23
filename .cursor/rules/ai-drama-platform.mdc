@@ -1,0 +1,126 @@
+---
+description: AI短剧平台项目结构和文档规范
+globs: examples/ai_drama_platform/**/*
+---
+
+# AI短剧平台项目规则
+
+## 📁 项目结构
+
+这是一个基于 VeADK 的 AI 短剧自动化制作平台项目，位于 `examples/ai_drama_platform/`。
+
+### 目录组织
+
+```
+ai_drama_platform/
+├── agent.py                 # Agent 入口（veadk web 必需）
+├── src/                     # 核心源代码
+│   ├── agent_impl.py        # Agent 实际实现
+│   ├── app.py               # FastAPI 应用
+│   ├── project_manager.py   # 项目管理器
+│   └── example.py           # 使用示例
+├── configs/                 # 配置文件（YAML、环境变量）
+├── database/                # 数据库相关（SQL、migrations、docker-compose）
+├── scripts/                 # Shell 脚本（启动、迁移等）
+├── tests/                   # 测试文件
+├── docs/                    # 📚 所有文档集中存放
+├── agents/                  # Agent YAML 配置
+├── tools/                   # 工具模块
+└── frontend/                # 前端文件
+```
+
+## 📝 文档规范
+
+### 重要规则：所有 Markdown 文档必须放在 `docs/` 目录
+
+**✅ 正确做法：**
+- 新建任何说明文档时，放在 [docs/](mdc:examples/ai_drama_platform/docs/) 目录下
+- 命名使用大写加下划线，如：`DATABASE_GUIDE.md`、`API_REFERENCE.md`
+- 主 README.md 保留在项目根目录
+
+**❌ 错误做法：**
+- 不要在项目根目录创建新的 `.md` 文档（README.md 除外）
+- 不要在 src/、configs/ 等业务目录下创建文档
+
+### 现有文档
+
+当前 docs/ 目录包含以下文档（参考这些文档的格式和风格）：
+- [ARCHITECTURE.md](mdc:examples/ai_drama_platform/docs/ARCHITECTURE.md) - 架构说明
+- [DATABASE_MIGRATION_GUIDE.md](mdc:examples/ai_drama_platform/docs/DATABASE_MIGRATION_GUIDE.md) - 数据库迁移指南
+- [DATABASE_SETUP_COMPLETE.md](mdc:examples/ai_drama_platform/docs/DATABASE_SETUP_COMPLETE.md) - 数据库设置完成说明
+- [QUICKSTART_DATABASE.md](mdc:examples/ai_drama_platform/docs/QUICKSTART_DATABASE.md) - 数据库快速启动
+- [README_DATABASE.md](mdc:examples/ai_drama_platform/docs/README_DATABASE.md) - 数据库文档
+- [PAINTING_AGENT_README.md](mdc:examples/ai_drama_platform/docs/PAINTING_AGENT_README.md) - 绘画 Agent 说明
+- [START_HERE.md](mdc:examples/ai_drama_platform/docs/START_HERE.md) - 新手入门
+- [CHANGES_SUMMARY.md](mdc:examples/ai_drama_platform/docs/CHANGES_SUMMARY.md) - 变更总结
+- [REFACTORING_SUMMARY.md](mdc:examples/ai_drama_platform/docs/REFACTORING_SUMMARY.md) - 重构总结
+- [ADK_WEB_FIX.md](mdc:examples/ai_drama_platform/docs/ADK_WEB_FIX.md) - adk web 兼容性修复
+
+## 🔧 代码组织规则
+
+### Agent 相关
+- **入口文件**：[agent.py](mdc:examples/ai_drama_platform/agent.py) 必须保留在根目录（veadk web 需要）
+- **实现文件**：实际 Agent 代码在 [src/agent_impl.py](mdc:examples/ai_drama_platform/src/agent_impl.py)
+- **配置文件**：Agent YAML 配置在 [configs/root_agent.yaml](mdc:examples/ai_drama_platform/configs/root_agent.yaml) 和 [agents/director_agent.yaml](mdc:examples/ai_drama_platform/agents/director_agent.yaml)
+
+### 配置文件
+- 所有 YAML 配置放在 [configs/](mdc:examples/ai_drama_platform/configs/) 目录
+- 环境变量示例：[configs/env.example](mdc:examples/ai_drama_platform/configs/env.example)
+- 系统配置：[configs/config.yaml](mdc:examples/ai_drama_platform/configs/config.yaml)
+
+### 数据库相关
+- SQL 文件和 docker-compose 放在 [database/](mdc:examples/ai_drama_platform/database/) 目录
+- 迁移脚本放在 [database/migrations/](mdc:examples/ai_drama_platform/database/migrations/)
+- 数据库操作脚本放在 [scripts/](mdc:examples/ai_drama_platform/scripts/) 目录
+
+### 测试文件
+- 所有测试放在 [tests/](mdc:examples/ai_drama_platform/tests/) 目录
+- 测试文件命名：`test_*.py`
+
+## 🎯 开发规范
+
+### 新增功能时
+1. 源代码放在 `src/` 目录
+2. 配置放在 `configs/` 目录
+3. 测试放在 `tests/` 目录
+4. 文档放在 `docs/` 目录
+5. Shell 脚本放在 `scripts/` 目录
+
+### 新增文档时
+1. 在 `docs/` 目录创建新文档
+2. 使用有意义的大写文件名
+3. 在 [README.md](mdc:examples/ai_drama_platform/README.md) 的"相关链接"部分添加引用
+4. 使用 emoji 和清晰的标题结构
+5. 包含代码示例和使用说明
+
+### 路径引用规范
+- Python 代码中使用相对路径时，注意从项目根目录计算
+- Agent 配置路径：`configs/root_agent.yaml`、`agents/director_agent.yaml`
+- 配置文件路径：`configs/config.yaml`
+- 工具导入：`from tools.xxx import yyy`
+
+## 🚀 启动方式
+
+项目支持三种启动方式（按推荐顺序）：
+1. `veadk web` 或 `adk web` - 推荐，使用 VeADK Web UI
+2. `python src/app.py` - 直接运行 FastAPI
+3. `./scripts/run.sh` - 使用启动脚本
+
+## ⚠️ 重要注意事项
+
+1. **不要移动或删除** `agent.py` - veadk web 依赖它
+2. **所有新文档放 docs/** - 保持项目根目录整洁
+3. **配置文件放 configs/** - 集中管理
+4. **脚本放 scripts/** - 方便执行
+5. **源代码放 src/** - 清晰组织
+
+## 📖 参考文档
+
+开发时请参考：
+- 主文档：[README.md](mdc:examples/ai_drama_platform/README.md)
+- 架构说明：[docs/ARCHITECTURE.md](mdc:examples/ai_drama_platform/docs/ARCHITECTURE.md)
+- 重构总结：[docs/REFACTORING_SUMMARY.md](mdc:examples/ai_drama_platform/docs/REFACTORING_SUMMARY.md)
+
+---
+
+**此规则确保项目结构清晰、文档集中管理、易于维护。**

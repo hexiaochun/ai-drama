@@ -46,6 +46,7 @@
 - Python 3.10+
 - VeADK
 - FastAPI
+- Docker & Docker Compose（用于数据库）
 - 火山引擎 ARK API Key
 - TOS 对象存储（可选）
 
@@ -60,41 +61,66 @@ pip install -e .
 2. **安装依赖**
 ```bash
 cd examples/ai_drama_platform
-pip install fastapi uvicorn python-multipart
+pip install -r requirements.txt
 ```
 
-3. **配置环境变量**
+3. **启动 PostgreSQL 数据库**
 
-创建 `.env` 文件：
+**重要：必须先启动 Docker Desktop！**
+
 ```bash
-# 模型配置
-MODEL_AGENT_API_KEY=your_ark_api_key
-MODEL_AGENT_MODEL_NAME=doubao-seed-1-6-250615
+# 使用便捷脚本（推荐）
+./scripts/start_database.sh
 
-# TOS配置（可选）
-DATABASE_TOS_BUCKET=your_bucket
-DATABASE_TOS_REGION=cn-beijing
-DATABASE_TOS_AK=your_ak
-DATABASE_TOS_SK=your_sk
-
-# 数据库配置（可选）
-DATABASE_URL=postgresql://user:pass@localhost/dbname
-
-# 追踪配置（可选）
-TRACING_ENDPOINT=your_endpoint
-TRACING_TOKEN=your_token
+# 或手动启动
+docker-compose -f database/docker-compose.yml up -d
 ```
 
-4. **启动服务**
+详细说明请查看：[数据库快速启动指南](docs/QUICKSTART_DATABASE.md)
+
+4. **配置环境变量**
+
+环境变量已自动配置在 `.env` 文件中，如需修改可编辑：
 ```bash
-python app.py
+# 数据库配置（已自动配置）
+DATABASE_URL=postgresql://drama_user:drama_password_2024@localhost:5432/ai_drama_platform
+
+# 模型配置在 configs/config.yaml 中
+# TOS配置在 configs/config.yaml 中
+```
+
+5. **测试数据库连接**
+```bash
+python tests/test_db_connection.py
+```
+
+预期看到 4/4 测试通过。
+
+6. **启动服务**
+
+**方式1：使用 veadk web 命令（推荐）**
+```bash
+veadk web
+# 或
+adk web
+```
+
+**方式2：直接运行 FastAPI**
+```bash
+python src/app.py
+```
+
+**方式3：使用启动脚本**
+```bash
+./scripts/run.sh
 ```
 
 服务将在 `http://localhost:8000` 启动。
 
-5. **访问前端**
+7. **访问前端**
 
 打开浏览器访问：
+- Web UI：http://localhost:8000 （使用 veadk web 启动时）
 - API文档：http://localhost:8000/docs
 - 前端页面：`frontend/index.html` （用浏览器直接打开）
 
@@ -180,19 +206,42 @@ asyncio.run(main())
 
 ```
 ai_drama_platform/
-├── config.yaml              # 系统配置
-├── agents/                  # Agent配置
-│   └── director_agent.yaml  # 导演Agent（包含4个子Agent）
-├── tools/                   # 工具模块
-│   ├── novel_analyzer.py    # 小说分析
+├── agent.py                 # 🚪 Agent 入口（用于 veadk web）
+├── src/                     # 💻 核心源代码
+│   ├── app.py              # FastAPI应用
+│   ├── agent_impl.py       # Agent 实现
+│   ├── project_manager.py  # 项目管理器
+│   └── example.py          # 使用示例
+├── configs/                 # ⚙️ 配置文件
+│   ├── config.yaml         # 系统配置
+│   ├── root_agent.yaml     # 根Agent配置
+│   └── env.example         # 环境变量示例
+├── agents/                  # 🤖 Agent配置
+│   └── director_agent.yaml # 导演Agent（包含4个子Agent）
+├── tools/                   # 🔧 工具模块
+│   ├── novel_analyzer.py   # 小说分析
 │   ├── character_designer.py # 角色设计
 │   └── storyboard_generator.py # 分镜生成
-├── app.py                   # FastAPI应用
-├── project_manager.py       # 项目管理器
-├── frontend/                # 前端界面
+├── database/                # 🗄️ 数据库相关
+│   ├── docker-compose.yml  # Docker配置
+│   ├── init_db.sql         # 初始化脚本
+│   └── migrations/         # 数据库迁移
+├── scripts/                 # 📜 Shell脚本
+│   ├── start_database.sh   # 启动数据库
+│   ├── run.sh              # 启动服务
+│   └── apply_migration.sh  # 应用迁移
+├── tests/                   # 🧪 测试文件
+│   ├── test_agent.py       # Agent测试
+│   └── test_db_connection.py # 数据库连接测试
+├── docs/                    # 📚 文档
+│   ├── ARCHITECTURE.md     # 架构说明
+│   ├── DATABASE_*.md       # 数据库文档
+│   └── ...
+├── frontend/                # 🎨 前端界面
 │   ├── index.html
 │   └── app.js
-└── README.md
+├── README.md                # 主文档
+└── requirements.txt         # 依赖列表
 ```
 
 ### 核心组件
@@ -282,7 +331,7 @@ memory = ShortTermMemory(backend="database", db_url="...")
 
 ## 🔧 配置说明
 
-### config.yaml 主要配置项
+### configs/config.yaml 主要配置项
 
 - `model`: 模型配置（对话、图像、视频）
 - `database`: 存储配置（TOS、PostgreSQL）

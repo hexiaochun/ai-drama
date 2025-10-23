@@ -4,9 +4,12 @@
 import sys
 import os
 
-# 切换到项目目录
-project_dir = os.path.dirname(os.path.abspath(__file__))
-os.chdir(project_dir)
+# 切换到项目根目录
+project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(project_root)
+
+# 将 src 目录添加到 Python 路径
+sys.path.insert(0, os.path.join(project_root, 'src'))
 
 print("=" * 60)
 print("🧪 AI短剧平台 - Agent加载测试")
@@ -14,7 +17,7 @@ print("=" * 60)
 
 try:
     # 导入agent模块
-    import agent
+    import agent_impl as agent
     
     print("\n✅ Agent模块导入成功！\n")
     
@@ -44,8 +47,9 @@ try:
     print("✅ 所有测试通过！Agent已准备就绪。")
     print("=" * 60)
     print("\n💡 提示：现在可以运行以下命令启动平台：")
-    print("   cd /Users/m007/codes/veadk-python/examples/ai_drama_platform")
-    print("   veadk web")
+    print("   python src/app.py")
+    print("   或")
+    print("   ./scripts/run.sh")
     print("\n   然后在浏览器中访问: http://localhost:8000")
     print()
     

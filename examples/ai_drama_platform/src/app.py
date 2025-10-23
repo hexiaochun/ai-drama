@@ -31,6 +31,9 @@ import json
 from veadk import Runner
 from veadk.agent_builder import AgentBuilder
 from veadk.memory.short_term_memory import ShortTermMemory
+import sys
+import os
+sys.path.insert(0, os.path.dirname(__file__))
 from project_manager import ProjectManager
 
 app = FastAPI(
@@ -176,8 +179,9 @@ async def start_production(project_id: str):
             raise HTTPException(status_code=400, detail="请先上传小说内容")
         
         # 加载Agent配置
+        project_root = os.path.dirname(os.path.dirname(__file__))
         director_agent = agent_builder.build(
-            path=os.path.join(os.path.dirname(__file__), "agents/director_agent.yaml")
+            path=os.path.join(project_root, "agents/director_agent.yaml")
         )
         
         # 初始化Runner和内存
